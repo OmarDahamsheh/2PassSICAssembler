@@ -1,0 +1,49 @@
+1000 COPY    START   1000
+1000 FIRST   STL     RETADR
+1003 CLOOP   JSUB    RDREC
+1007         LDA     LENGTH
+100A         COMP    ZERO
+100D         JEQ     ENDFIL
+1010         JSUB    WRREC
+1014         J       CLOOP
+1017 ENDFIL  LDA     EOF
+101A         STA     BUFFER
+101D         LDA     THREE
+1020         STA     LENGTH
+1023         JSUB    WRREC
+1027 LDL     RETADR  
+1029         RSUB    
+102C EOF     BYTE    C'EOF'
+102F THREE   WORD    3
+1032 ZERO    WORD    0
+1035         RETADR  RESW
+1037 LENGTH  RESW    1
+103A BUFFER  RESB    4096
+203A 
+203A *       SUBROUTINETO
+203A RDREC   LDX     ZERO
+203D         LDA     ZERO
+2040 RLOOP   TD      INPUT
+2043         JEQ     RLOOP
+2046         RD      INPUT
+2049         COMP    ZERO
+204C         JEQ     EXIT
+204F         STCH    BUFFER,X
+2052         TIX     MAXLEN
+2055         JLT     RLOOP
+2058 EXIT    STX     LENGTH
+205B         RSUB    
+205E INPUT   BYTE    X'F1'
+205F MAXLEN  WORD    4096
+2062 
+2062 *       SUBROUTINETO
+2062         WRREC   LDX
+2065 WLOOP   TD      OUTPUT
+2068         JEQ     WLOOP
+206B         LDCH    BUFFER,X
+206E         WD      OUTPUT
+2071         TIX     LENGTH
+2074         JLT     WLOOP
+2077         RSUB    
+207A OUTPUT  BYTE    X'05'
+207B         END     FIRST
